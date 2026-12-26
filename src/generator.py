@@ -198,13 +198,14 @@ def generate_visuals(output_dir, video_type, slide_content=None, thumbnail_title
     bg_image = get_pexels_image(title, video_type)
 
     if not bg_image:
-        bg_image = bg_image.resize((width, height))
- if video_type == 'short' and not is_thumbnail:
-     darken_layer = Image.new('RGBA', bg_image.size, (0, 0, 0, 75))
- else:
-     bg_image = bg_image.filter(ImageFilter.GaussianBlur(5))
-     darken_layer = Image.new('RGBA', bg_image.size, (0, 0, 0, 150))
- final_bg = Image.alpha_composite(bg_image, darken_layer).convert("RGB")
+        bg_image = Image.new('RGBA', (width, height), color=(12, 17, 29))
+    bg_image = bg_image.resize((width, height))
+    if video_type == 'short' and not is_thumbnail:
+        darken_layer = Image.new('RGBA', bg_image.size, (0, 0, 0, 75))
+    else:
+        bg_image = bg_image.filter(ImageFilter.GaussianBlur(5))
+        darken_layer = Image.new('RGBA', bg_image.size, (0, 0, 0, 150))
+    final_bg = Image.alpha_composite(bg_image, darken_layer).convert("RGB")
 
     if is_thumbnail and video_type == 'long':
         w, h = final_bg.size
