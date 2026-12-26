@@ -40,8 +40,21 @@ def get_pexels_image(query, video_type):
     """Searches for a relevant image on Pexels and returns the image object."""
     pexels_api_key = os.getenv("PEXELS_API_KEY")
     if not pexels_api_key:
-        print("⚠ PEXELS_API_KEY not found. Using solid color background.")
-        return None
+     width, height = (1024, 576) if video_type == 'long' else (576, 1024)
+     prompt = f"3D Pixar style funny cartoon lion Sheru Bhai wearing black sunglasses and chunky gold chain, {query}, bright colorful lighting, expressive comedy, no text, no watermark"
+     encoded_prompt = quote(prompt)
+     url = f"https://image.pollinations.ai/prompt/{encoded_prompt}?width={width}&height={height}&nologo=true"
+     try:
+         print("Generating free AI cartoon image via Pollinations AI...")
+         response = requests.get(url, timeout=60)
+         response.raise_for_status()
+         if len(response.content) > 5000:
+             return Image.open(BytesIO(response.content)).convert("RGBA")
+         print("Pollinations returned a small file. Using solid background.")
+         return None
+     except Exception as e:
+         print(f"Pollinations failed ({e}). Using solid background.")
+         return None
 
     orientation = 'landscape' if video_type == 'long' else 'portrait'
     try:
@@ -185,10 +198,13 @@ def generate_visuals(output_dir, video_type, slide_content=None, thumbnail_title
     bg_image = get_pexels_image(title, video_type)
 
     if not bg_image:
-        bg_image = Image.new('RGBA', (width, height), color=(12, 17, 29))
-    bg_image = bg_image.resize((width, height)).filter(ImageFilter.GaussianBlur(5))
-    darken_layer = Image.new('RGBA', bg_image.size, (0, 0, 0, 150))
-    final_bg = Image.alpha_composite(bg_image, darken_layer).convert("RGB")
+        bg_image = bg_image.resize((width, height))
+ if video_type == 'short' and not is_thumbnail:
+     darken_layer = Image.new('RGBA', bg_image.size, (0, 0, 0, 75))
+ else:
+     bg_image = bg_image.filter(ImageFilter.GaussianBlur(5))
+     darken_layer = Image.new('RGBA', bg_image.size, (0, 0, 0, 150))
+ final_bg = Image.alpha_composite(bg_image, darken_layer).convert("RGB")
 
     if is_thumbnail and video_type == 'long':
         w, h = final_bg.size
