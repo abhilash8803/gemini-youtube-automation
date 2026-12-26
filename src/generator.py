@@ -7,6 +7,7 @@ import time
 import random
 import requests
 from io import BytesIO
+from urllib.parse import quote
 from google import genai
 from gtts import gTTS
 from gtts.tts import gTTSError
