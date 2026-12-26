@@ -33,7 +33,7 @@ def get_content_plan():
             with open(CONTENT_PLAN_FILE, 'r') as f:
                 plan = json.load(f)
             if not plan.get("lessons") or not isinstance(plan["lessons"], list):
-                raise ValueError("⚠️ Invalid or empty lesson plan detected.")
+                raise ValueError("⚠ Invalid or empty lesson plan detected.")
             return plan
         except Exception as e:
             print(f"❌ ERROR loading existing plan: {e}. Regenerating...")
@@ -48,68 +48,21 @@ def update_content_plan(plan):
         json.dump(plan, f, indent=2)
 
 
-
 def produce_lesson_videos(lesson):
-    print(f"\n▶️ Starting production for Lesson: '{lesson['title']}'")
+    print(f"\n▶ Starting production for Short: '{lesson['title']}'")
     chapter_safe = re.sub(r'[^\w]', '_', str(lesson['chapter'])).strip('_')
     part_safe = re.sub(r'[^\w]', '_', str(lesson['part'])).strip('_')
     unique_id = f"{datetime.datetime.now().strftime('%Y%m%d')}_{chapter_safe}_{part_safe}"
 
     lesson_content = generate_lesson_content(lesson['title'])
 
-    print("\n--- Producing Long-Form Video ---")
-
-    intro_slide = {"title": lesson['title'], "content": f"Chapter {lesson['chapter']} | Part {lesson['part']}"}
-    outro_slide = {"title": "Thanks for Watching!", "content": "Like, Share & Subscribe for more daily AI content!\n#AIforDevelopers"}
-    all_slides = [intro_slide] + lesson_content['long_form_slides'] + [outro_slide]
-
-    slide_scripts = [
-        f"Hello and welcome to AI for Developers. I'm {YOUR_NAME} talking bot. Today’s lesson is titled {lesson['title']}.",
-        *[s['content'] for s in lesson_content['long_form_slides']],
-        "Thanks for watching! If you found this helpful, make sure to subscribe to our channel and hit the like button."
-    ]
-
-    slide_audio_paths = []
-    for i, script in enumerate(slide_scripts):
-        audio_path = OUTPUT_DIR / f"audio_slide_{i+1}_{unique_id}.mp3"
-        wav_path = text_to_speech(script, audio_path)
-        slide_audio_paths.append(wav_path)
-    print(f"🎧 Total slide audios: {len(slide_audio_paths)}")
-
-    slide_dir = OUTPUT_DIR / f"slides_long_{unique_id}"
-    slide_paths = []
-    for i, slide in enumerate(all_slides):
-        path = generate_visuals(
-            output_dir=slide_dir,
-            video_type='long',
-            slide_content=slide,
-            slide_number=i + 1,
-            total_slides=len(all_slides)
-        )
-        slide_paths.append(path)
-
-    long_video_path = OUTPUT_DIR / f"long_video_{unique_id}.mp4"
-    print(f"🎥 Creating long-form video at: {long_video_path}")
-    create_video(slide_paths, slide_audio_paths, long_video_path, 'long')
-
-    long_thumb_path = generate_visuals(
-        output_dir=OUTPUT_DIR,
-        video_type='long',
-        thumbnail_title=lesson['title']
-    )
-
     print("\n--- Producing Short Video ---")
-    # short_script = f"{lesson_content['short_form_highlight']}"
-    short_script = (f"{lesson_content['short_form_highlight']}\n\n"
-    f"Link to the full lesson is in the description below.")
+    short_script = lesson_content.get("voiceover_te") or lesson_content.get("short_form_highlight") or lesson["title"]
     short_audio_mp3_path = OUTPUT_DIR / f"short_audio_{unique_id}.mp3"
     short_audio_path = text_to_speech(short_script, short_audio_mp3_path)
 
     short_slide_dir = OUTPUT_DIR / f"slides_short_{unique_id}"
-    short_slide_content = {
-        "title": "Quick Tip!",
-        "content": f"{lesson_content['short_form_highlight']}\n\n#AI for developers by chaitanya"
-    }
+    short_slide_content = {"title": "Sheru Bhai", "content": lesson_content.get("screen_text_en") or lesson["title"]}
     short_slide_path = generate_visuals(
         output_dir=short_slide_dir,
         video_type='short',
@@ -125,46 +78,29 @@ def produce_lesson_videos(lesson):
     short_thumb_path = generate_visuals(
         output_dir=OUTPUT_DIR,
         video_type='short',
-        thumbnail_title=f"Quick Tip: {lesson['title']}"
+        thumbnail_title=lesson["title"][:45]
     )
 
-    print("\n📤 Uploading to YouTube...")
-    hashtags = lesson_content.get("hashtags", "#AI #Developer #LearnAI")
-    long_desc = f"Part of the 'AI for Developers' series by {YOUR_NAME}.\n\nToday's Lesson: {lesson['title']}\n\n{hashtags}"
-    long_tags = "AI, Artificial Intelligence, Developer, Programming, Tutorial, " + lesson['title'].replace(" ", ", ")
+    print("\n📤 Uploading Short to YouTube...")
+    screen_text_en = lesson_content.get("screen_text_en") or lesson["title"]
+    hashtags = lesson_content.get("hashtags", "#Shorts #SheruBhai #TeluguComedy #Funny #TeluguShorts")
+    short_title = f"{(lesson_content.get('short_title') or lesson['title'])[:85].rstrip()} #Shorts"
+    short_desc = f"{screen_text_en}\n\n{hashtags}"
+    short_tags = "Sheru Bhai,Telugu Comedy,Funny Shorts,Telugu Shorts,Shorts"
 
-    long_video_id = upload_to_youtube(
-        long_video_path,
-        lesson['title'],
-        long_desc,
-        long_tags,
-        long_thumb_path
+    video_id = upload_to_youtube(
+        short_video_path,
+        short_title.strip(),
+        short_desc,
+        short_tags,
+        short_thumb_path
     )
 
-    if long_video_id:
-        print("⏳ Waiting 30 seconds before uploading the short...")
-        time.sleep(30)
-        highlight = (lesson_content.get('short_form_highlight') or '').strip()
-        if not highlight:
-            highlight = f"AI Quick Tip: {lesson['title']}"
-        short_title = f"{highlight[:90].rstrip()} #Shorts"
-        # short_desc = f"Watch the full lesson with {YOUR_NAME} here: https://www.youtube.com/watch?v={long_video_id}\n\n#AI #Programming #Tech #Developer"
-        short_desc = (f"{lesson_content['short_form_highlight']}\n\n"
-                      f"Watch the full lesson with {YOUR_NAME} here: https://www.youtube.com/watch?v={long_video_id}\n\n"
-                      f"{hashtags}")
-        upload_to_youtube(
-            short_video_path,
-            short_title.strip(),
-            short_desc,
-            "AI,Shorts,TechTip",
-            short_thumb_path
-        )
-        return long_video_id
-    return None
+    return video_id
 
 
 def main():
-    print("🚀 Starting Autonomous AI Course Generator")
+    print("Starting Sheru Bhai Telugu Shorts Generator")
     print(f"📁 Current working dir: {os.getcwd()}")
     print(f"📁 OUTPUT_DIR: {OUTPUT_DIR.resolve()}")
 
@@ -183,7 +119,7 @@ def main():
             plan = new_plan
             pending = [(i, lesson) for i, lesson in enumerate(new_plan['lessons']) if lesson['status'] == 'pending']
             if not pending:
-                print("⚠️ Curriculum generated but no valid lessons found.")
+                print("⚠ Curriculum generated but no valid lessons found.")
                 return
 
         failed_lessons = []
@@ -198,7 +134,7 @@ def main():
                             print(f"✅ Completed lesson: {lesson['title']}")
                             break
                     else:
-                        print(f"⚠️ Could not find lesson in plan to mark as complete: {lesson['title']}")
+                        print(f"⚠ Could not find lesson in plan to mark as complete: {lesson['title']}")
                 else:
                     print(f"❌ Upload failed (no video ID returned): {lesson['title']}")
                     failed_lessons.append(lesson['title'])
@@ -226,7 +162,7 @@ def main():
             file.unlink()
             print(f"🧹 Deleted: {file}")
     except Exception as e:
-        print(f"⚠️ Could not clean up .wav files: {e}")
+        print(f"⚠ Could not clean up .wav files: {e}")
 
 if __name__ == "__main__":
     main()
