@@ -21,7 +21,7 @@ ASSETS_PATH = Path("assets")
 FONT_FILE = ASSETS_PATH / "fonts/arial.ttf"
 BACKGROUND_MUSIC_PATH = ASSETS_PATH / "music/bg_music.mp3"
 FALLBACK_THUMBNAIL_FONT = ImageFont.load_default()
-YOUR_NAME = "Chaitanya"
+YOUR_NAME = "Sheru Bhai"
 
 # Google's TTS endpoint throttles bursts from shared CI IPs. When it does, it answers
 # 200 OK with no audio stream, which gTTS surfaces as "Probable cause: Unknown".
@@ -39,7 +39,7 @@ def get_pexels_image(query, video_type):
     """Searches for a relevant image on Pexels and returns the image object."""
     pexels_api_key = os.getenv("PEXELS_API_KEY")
     if not pexels_api_key:
-        print("⚠️ PEXELS_API_KEY not found. Using solid color background.")
+        print("⚠ PEXELS_API_KEY not found. Using solid color background.")
         return None
 
     orientation = 'landscape' if video_type == 'long' else 'portrait'
@@ -79,7 +79,7 @@ def text_to_speech(text, output_path):
     for attempt in range(1, TTS_MAX_ATTEMPTS + 1):
         try:
             _throttle_tts()
-            tts = gTTS(text=text, lang='en', slow=False)
+            tts = gTTS(text=text, lang='te', slow=False)
             tts.save(temp_mp3_path)
 
             # A throttled response can still produce a file — just an empty/truncated one.
@@ -102,33 +102,35 @@ def text_to_speech(text, output_path):
                 raise
 
             delay = TTS_BACKOFF_SECONDS * (2 ** (attempt - 1)) + random.uniform(0, 2)
-            print(f"⚠️ TTS attempt {attempt}/{TTS_MAX_ATTEMPTS} failed ({e}). Retrying in {delay:.1f}s...")
+            print(f"⚠ TTS attempt {attempt}/{TTS_MAX_ATTEMPTS} failed ({e}). Retrying in {delay:.1f}s...")
             time.sleep(delay)
 
 
 def generate_curriculum(previous_titles=None):
-    """Generates the entire course curriculum using Gemini."""
+    """Generates a list of 20 funny Sheru Bhai comedy YouTube Shorts topics using Gemini."""
     print("🤖 No content plan found. Generating a new curriculum from scratch...")
     try:
         client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"])
 
-        #Optional: Add prior lesson titles for continuation
+        # Optional: Add prior lesson titles for continuation
         history = ""
         if previous_titles:
             formatted = "\n".join([f"{i+1}. {t}" for i, t in enumerate(previous_titles)])
-            history = f"The following lessons have already been created:\n{formatted}\n\nPlease continue from where this series left off.\n"
+            history = f"The following topics have already been created:\n{formatted}\n\nPlease generate brand new topics that do not repeat the ones above.\n"
 
         prompt = f"""
-        You are an expert AI educator. Generate a curriculum for a YouTube series called 'AI for Developers by {YOUR_NAME}'.
+        You are a comedy writer for a viral Indian YouTube Shorts channel featuring '{YOUR_NAME}'.
+        Generate 20 new funny '{YOUR_NAME}' comedy YouTube Shorts topics.
         {history}
-        The style must be: 'Assume the viewer is a beginner or non-technical person starting their journey into AI as a developer.
-        Use simple real-world analogies, relatable examples, and then connect to technical concepts.'
+        Style requirements:
+        - Relatable mass-dialogue Indian/Telugu humor
+        - Everyday office, life, friends, family, and money comedy
+        - Clean ASCII titles only without emojis
+        - Set "part" to "Sheru Bhai Comedy"
 
-        The curriculum must guide a developer from absolute beginner to advanced AI, covering foundations like Generative AI, LLMs, Vector Databases, and Agentic AI...
-        ...then continue into deep AI topics like Reinforcement Learning, Transformers internals, multi-agent systems, tool use, LangGraph, AI architecture, and more.
-
-        Respond with ONLY a valid JSON object. The object must contain a key "lessons" which is a list of 20 lesson objects.
-        Each lesson object must have these keys: "chapter", "part", "title", "status" (defaulted to "pending"), and "youtube_id" (defaulted to null).
+        Respond with ONLY a valid JSON object matching this exact schema:
+        {{"lessons": [{{"chapter": int, "part": string, "title": string, "status": "pending", "youtube_id": null}}]}}
+        The "lessons" list must contain exactly 20 topic objects with chapter numbers starting from 1.
         """
         response = client.models.generate_content(model='gemini-3.5-flash-lite', contents=prompt)
         json_string = response.text.strip().replace("```json", "").replace("```", "")
@@ -141,21 +143,26 @@ def generate_curriculum(previous_titles=None):
 
 
 def generate_lesson_content(lesson_title):
-    """Generates the content for one long-form lesson and its promotional short."""
+    """Generates a funny Sheru Bhai Telugu comedy YouTube Short script and metadata."""
     print(f"🤖 Generating content for lesson: '{lesson_title}'...")
     try:
         client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"])
         prompt = f"""
-        You are creating a lesson for the 'AI for Developers by {YOUR_NAME}' series. The topic is '{lesson_title}'.
-        The style is: Assume the viewer is a beginner developer or non-tech person who wants to learn AI from scratch.
-        Use analogies and clear, simple language. Each concept must be explained from a developer's perspective, assuming no prior AI or ML knowledge.
+        You are writing a funny '{YOUR_NAME}' Telugu comedy YouTube Short about: '{lesson_title}'.
+        The Short should be 30-45 seconds long with:
+        - A punchy 3-second hook
+        - A mass-dialogue build-up
+        - An unexpected twist
+        - A hilarious comedy punchline
+        - A funny like/subscribe outro
 
-        Generate a JSON response with three keys:
-        1. "long_form_slides": A list of 7 to 8 slide objects for a longer, more detailed main video. Each object needs a "title" and "content" key.
-        2. "short_form_highlight": A single, punchy, 1-2 sentence summary for a YouTube Short.
-        3. "hashtags": A string of 5-7 relevant, space-separated hashtags for this lesson (e.g., "#GenerativeAI #LLM #Developer","#NeuralNetworks #BeginnerAI #AIforDevelopers").
+        Return ONLY valid JSON with these exact keys:
+        1. "voiceover_te": Full 4-6 sentence funny voiceover script in natural spoken Telugu script (Telugu Unicode) ONLY, no stage directions, no markdown, no emojis.
+        2. "screen_text_en": Short punchy on-screen slide text in English/Tenglish (ASCII/Latin letters only so arial.ttf renders cleanly with no broken glyphs), max 25 words.
+        3. "short_title": Catchy YouTube Shorts title in English/Tenglish (max 80 chars, no hashtags).
+        4. "hashtags": 5-7 space-separated hashtags like "#Shorts #SheruBhai #TeluguComedy #Funny #TeluguShorts".
 
-        Return only valid JSON.
+        Return only valid JSON with no extra text or markdown formatting.
         """
         response = client.models.generate_content(model='gemini-3.5-flash-lite', contents=prompt)
         json_string = response.text.strip().replace("```json", "").replace("```", "")
@@ -166,85 +173,6 @@ def generate_lesson_content(lesson_title):
         print(f"❌ ERROR: Failed to generate lesson content: {e}")
         raise
 
-
-# def generate_visuals(output_dir, video_type, slide_content=None, thumbnail_title=None, slide_number=0, total_slides=0):
-#     """Generates a single professional, PPT-style slide or a thumbnail."""
-#     output_dir.mkdir(exist_ok=True, parents=True)
-#     is_thumbnail = thumbnail_title is not None
-
-#     width, height = (1920, 1080) if video_type == 'long' else (1080, 1920)
-#     title = thumbnail_title if is_thumbnail else slide_content.get("title", "")
-#     bg_image = get_pexels_image(title, video_type)
-
-#     if not bg_image:
-#         bg_image = Image.new('RGBA', (width, height), color=(12, 17, 29))
-#     bg_image = bg_image.resize((width, height)).filter(ImageFilter.GaussianBlur(5))
-#     darken_layer = Image.new('RGBA', bg_image.size, (0, 0, 0, 150))
-#     final_bg = Image.alpha_composite(bg_image, darken_layer).convert("RGB")
-#     if is_thumbnail and video_type == 'long':
-#         w, h = final_bg.size
-#         if h > w:
-#             print("⚠️ Detected vertical thumbnail for long video. Rotating and resizing to 1920x1080...")
-#             final_bg = final_bg.transpose(Image.ROTATE_270).resize((1920, 1080))
-#     draw = ImageDraw.Draw(final_bg)
-
-#     try:
-#         title_font = ImageFont.truetype(str(FONT_FILE), 80 if video_type == 'long' else 90)
-#         content_font = ImageFont.truetype(str(FONT_FILE), 45 if video_type == 'long' else 55)
-#         footer_font = ImageFont.truetype(str(FONT_FILE), 25 if video_type == 'long' else 35)
-#     except IOError:
-#         title_font = content_font = footer_font = FALLBACK_THUMBNAIL_FONT
-
-#     if not is_thumbnail:
-#         header_height = int(height * 0.18)
-#         draw.rectangle([0, 0, width, header_height], fill=(25, 40, 65, 200))
-#         title_bbox = draw.textbbox((0, 0), title, font=title_font)
-#         title_x = (width - (title_bbox[2] - title_bbox[0])) / 2
-#         title_y = (header_height - (title_bbox[3] - title_bbox[1])) / 2
-#         draw.text((title_x, title_y), title, font=title_font, fill=(255, 255, 255))
-#     else:
-#         title_bbox = draw.textbbox((0, 0), title, font=title_font)
-#         title_x = (width - (title_bbox[2] - title_bbox[0])) / 2
-#         title_y = (height - (title_bbox[3] - title_bbox[1])) / 2
-#         draw.text((title_x, title_y), title, font=title_font, fill=(255, 255, 255), stroke_width=2, stroke_fill="black")
-
-#     if not is_thumbnail:
-#         content = slide_content.get("content", "")
-#         is_special_slide = len(content.split()) < 10
-
-#         words = content.split()
-#         lines = []
-#         current_line = ""
-#         for word in words:
-#             test_line = f"{current_line} {word}".strip()
-#             if draw.textbbox((0, 0), test_line, font=content_font)[2] < width * 0.85:
-#                 current_line = test_line
-#             else:
-#                 lines.append(current_line)
-#                 current_line = word
-#         lines.append(current_line)
-
-#         line_height = content_font.getbbox("A")[3] + 15
-#         total_text_height = len(lines) * line_height
-#         y_text = (height - total_text_height) / 2 if is_special_slide else header_height + 100
-
-#         for line in lines:
-#             line_bbox = draw.textbbox((0, 0), line, font=content_font)
-#             line_x = (width - (line_bbox[2] - line_bbox[0])) / 2
-#             draw.text((line_x, y_text), line, font=content_font, fill=(230, 230, 230))
-#             y_text += line_height
-
-#         footer_height = int(height * 0.06)
-#         draw.rectangle([0, height - footer_height, width, height], fill=(25, 40, 65, 200))
-#         draw.text((40, height - footer_height + 12), f"AI for Developers by {YOUR_NAME}", font=footer_font, fill=(180, 180, 180))
-#         if total_slides > 0:
-#             slide_num_text = f"Slide {slide_number} of {total_slides}"
-#             slide_num_bbox = draw.textbbox((0, 0), slide_num_text, font=footer_font)
-#             draw.text((width - slide_num_bbox[2] - 40, height - footer_height + 12), slide_num_text, font=footer_font, fill=(180, 180, 180))
-#     file_prefix = "thumbnail" if is_thumbnail else f"slide_{slide_number:02d}"
-#     path = output_dir / f"{file_prefix}.png"
-#     final_bg.save(path)
-#     return str(path)
 
 def generate_visuals(output_dir, video_type, slide_content=None, thumbnail_title=None, slide_number=0, total_slides=0):
     """Generates a single professional, PPT-style slide or a thumbnail with corrected alignment."""
@@ -264,7 +192,7 @@ def generate_visuals(output_dir, video_type, slide_content=None, thumbnail_title
     if is_thumbnail and video_type == 'long':
         w, h = final_bg.size
         if h > w:
-            print("⚠️ Detected vertical thumbnail for long video. Rotating and resizing to 1920x1080...")
+            print("⚠ Detected vertical thumbnail for long video. Rotating and resizing to 1920x1080...")
             final_bg = final_bg.transpose(Image.ROTATE_270).resize((1920, 1080))
 
     draw = ImageDraw.Draw(final_bg)
@@ -342,7 +270,7 @@ def generate_visuals(output_dir, video_type, slide_content=None, thumbnail_title
         # Footer
         footer_height = int(height * 0.06)
         draw.rectangle([0, height - footer_height, width, height], fill=(25, 40, 65, 200))
-        draw.text((40, height - footer_height + 12), f"AI for Developers by {YOUR_NAME}", font=footer_font, fill=(180, 180, 180))
+        draw.text((40, height - footer_height + 12), f"{YOUR_NAME} Telugu Comedy", font=footer_font, fill=(180, 180, 180))
 
         if total_slides > 0:
             slide_num_text = f"Slide {slide_number} of {total_slides}"
