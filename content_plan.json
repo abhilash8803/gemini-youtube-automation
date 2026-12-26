@@ -1,19 +1,109 @@
 {
   "lessons": [
-    {"chapter": 1, "part": "Sheru Bhai Comedy", "title": "Sheru Bhai vs Monday Morning Alarm", "status": "pending", "youtube_id": null},
-    {"chapter": 2, "part": "Sheru Bhai Comedy", "title": "Sheru Bhai Starts Gym Diet From Tomorrow", "status": "pending", "youtube_id": null},
-    {"chapter": 3, "part": "Sheru Bhai Comedy", "title": "Sheru Bhai Explains His Empty Bank Balance", "status": "pending", "youtube_id": null},
-    {"chapter": 4, "part": "Sheru Bhai Comedy", "title": "Sheru Bhai On A Work From Home Zoom Call", "status": "pending", "youtube_id": null},
-    {"chapter": 5, "part": "Sheru Bhai Comedy", "title": "Sheru Bhai Bargains For Free Coriander", "status": "pending", "youtube_id": null},
-    {"chapter": 6, "part": "Sheru Bhai Comedy", "title": "Sheru Bhai When Friends Split The Bill", "status": "pending", "youtube_id": null},
-    {"chapter": 7, "part": "Sheru Bhai Comedy", "title": "Sheru Bhai Learns To Wake Up At 5 AM", "status": "pending", "youtube_id": null},
-    {"chapter": 8, "part": "Sheru Bhai Comedy", "title": "Sheru Bhai Giving Interview With Zero Prep", "status": "pending", "youtube_id": null},
-    {"chapter": 9, "part": "Sheru Bhai Comedy", "title": "Sheru Bhai Surviving Relatives Marriage Questions", "status": "pending", "youtube_id": null},
-    {"chapter": 10, "part": "Sheru Bhai Comedy", "title": "Sheru Bhai Waiting For Salary Credit SMS", "status": "pending", "youtube_id": null},
-    {"chapter": 11, "part": "Sheru Bhai Comedy", "title": "Sheru Bhai When WiFi Stops For 5 Seconds", "status": "pending", "youtube_id": null},
-    {"chapter": 12, "part": "Sheru Bhai Comedy", "title": "Sheru Bhai Trying To Study Before Exam Night", "status": "pending", "youtube_id": null},
-    {"chapter": 13, "part": "Sheru Bhai Comedy", "title": "Sheru Bhai In Indian Traffic Jam", "status": "pending", "youtube_id": null},
-    {"chapter": 14, "part": "Sheru Bhai Comedy", "title": "Sheru Bhai Pretending To Be Rich At A Cafe", "status": "pending", "youtube_id": null},
-    {"chapter": 15, "part": "Sheru Bhai Comedy", "title": "Sheru Bhai Calling Friend For 500 Rupees Loan", "status": "pending", "youtube_id": null}
+    {
+      "chapter": 1,
+      "part": "Sheru Bhai Comedy",
+      "title": "Sheru Bhai vs Monday Morning Alarm",
+      "status": "complete",
+      "youtube_id": "v6owzDDmZO0"
+    },
+    {
+      "chapter": 2,
+      "part": "Sheru Bhai Comedy",
+      "title": "Sheru Bhai Starts Gym Diet From Tomorrow",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 3,
+      "part": "Sheru Bhai Comedy",
+      "title": "Sheru Bhai Explains His Empty Bank Balance",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 4,
+      "part": "Sheru Bhai Comedy",
+      "title": "Sheru Bhai On A Work From Home Zoom Call",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 5,
+      "part": "Sheru Bhai Comedy",
+      "title": "Sheru Bhai Bargains For Free Coriander",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 6,
+      "part": "Sheru Bhai Comedy",
+      "title": "Sheru Bhai When Friends Split The Bill",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 7,
+      "part": "Sheru Bhai Comedy",
+      "title": "Sheru Bhai Learns To Wake Up At 5 AM",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 8,
+      "part": "Sheru Bhai Comedy",
+      "title": "Sheru Bhai Giving Interview With Zero Prep",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 9,
+      "part": "Sheru Bhai Comedy",
+      "title": "Sheru Bhai Surviving Relatives Marriage Questions",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 10,
+      "part": "Sheru Bhai Comedy",
+      "title": "Sheru Bhai Waiting For Salary Credit SMS",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 11,
+      "part": "Sheru Bhai Comedy",
+      "title": "Sheru Bhai When WiFi Stops For 5 Seconds",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 12,
+      "part": "Sheru Bhai Comedy",
+      "title": "Sheru Bhai Trying To Study Before Exam Night",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 13,
+      "part": "Sheru Bhai Comedy",
+      "title": "Sheru Bhai In Indian Traffic Jam",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 14,
+      "part": "Sheru Bhai Comedy",
+      "title": "Sheru Bhai Pretending To Be Rich At A Cafe",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 15,
+      "part": "Sheru Bhai Comedy",
+      "title": "Sheru Bhai Calling Friend For 500 Rupees Loan",
+      "status": "pending",
+      "youtube_id": null
+    }
   ]
 }
